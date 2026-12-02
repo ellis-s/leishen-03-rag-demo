@@ -1,0 +1,242 @@
+[
+  {
+    "content": "Python 常见问题 FAQ\n====================\n整理自开发者社区高频提问，适用于 Python 3.8+\n\n------------------------------------------------------------\nQ: Python 列表如何去重？\nA: 最常见的方式是用 set() 转换，但会丢失原始顺序：\n\n    unique = list(set([1, 2, 2, 3, 3, 3]))\n    # 结果：[1, 2, 3]（顺序不保证）\n\n如果需要保留原始顺序，推荐使用 dict.fromkeys()：\n\n    unique = list(dict.fromkeys([1, 2, 2, 3, 3, 3]))\n    # 结果：[1, 2, 3]（顺序保留）\n\nPython 3.7+ 中 dict 保证插入顺序，因此 dict.fromkeys() 是保序去重的标准做法。\n\n------------------------------------------------------------\nQ: 如何删除列表中的重复元素并保持顺序",
+    "metadata": {
+      "source": "/Users/sunhongfei/AI/projects/leishen/leishen-03-rag-demo/static/python_faq.txt",
+      "type": "text",
+      "file_name": "python_faq.txt",
+      "chunk_index": 0,
+      "chunk_total": 24
+    }
+  },
+  {
+    "content": "-----------------------------\nQ: 如何删除列表中的重复元素并保持顺序？\nA: 与上一问类似，推荐 dict.fromkeys() 方法：\n\n    original = ['apple', 'banana', 'apple', 'cherry', 'banana']\n    deduped = list(dict.fromkeys(original))\n    # 结果：['apple', 'banana', 'cherry']\n\n也可以用列表推导式配合 seen 集合：\n\n    seen = set()\n    deduped = [x for x in original if not (x in seen or seen.add(x))]\n\n两种方式效果相同，dict.fromkeys() 更简洁，列表推导式更直观。\n\n------------------------------------------------------------\nQ: 如何读取 CSV 文件？\nA: 推荐使用 pandas 的 read_csv() 函数，功能最完整：\n\n",
+    "metadata": {
+      "source": "/Users/sunhongfei/AI/projects/leishen/leishen-03-rag-demo/static/python_faq.txt",
+      "type": "text",
+      "file_name": "python_faq.txt",
+      "chunk_index": 1,
+      "chunk_total": 24
+    }
+  },
+  {
+    "content": "读取 CSV 文件？\nA: 推荐使用 pandas 的 read_csv() 函数，功能最完整：\n\n    import pandas as pd\n    df = pd.read_csv('data.csv', encoding='utf-8')\n    print(df.head())\n\n如果不想引入 pandas，可以用标准库 csv 模块：\n\n    import csv\n    with open('data.csv', 'r', encoding='utf-8') as f:\n        reader = csv.DictReader(f)\n        for row in reader:\n            print(row)\n\ncsv.DictReader 会把每行解析为字典，key 是列名，适合按列名访问数据。\n\n------------------------------------------------------------\nQ: Python 中如何处理文件编码问题？\nA: 中文文件最常见的编码是 utf-8 和 gbk。打开文件时显式指定编码",
+    "metadata": {
+      "source": "/Users/sunhongfei/AI/projects/leishen/leishen-03-rag-demo/static/python_faq.txt",
+      "type": "text",
+      "file_name": "python_faq.txt",
+      "chunk_index": 2,
+      "chunk_total": 24
+    }
+  },
+  {
+    "content": "如何处理文件编码问题？\nA: 中文文件最常见的编码是 utf-8 和 gbk。打开文件时显式指定编码可以避免大多数问题：\n\n    with open('file.txt', 'r', encoding='utf-8') as f:\n        content = f.read()\n\n如果不确定文件编码，可以用 chardet 库自动检测：\n\n    import chardet\n    with open('file.txt', 'rb') as f:\n        raw = f.read()\n    detected = chardet.detect(raw)\n    encoding = detected['encoding']\n    content = raw.decode(encoding)\n\n注意：chardet 的检测结果不是 100% 准确，对于短文本尤其不可靠。生产环境建议在数据入库时统一转换为 utf-8。\n\n------------------------------------------------------------\nQ: 如何判断一个字符串是",
+    "metadata": {
+      "source": "/Users/sunhongfei/AI/projects/leishen/leishen-03-rag-demo/static/python_faq.txt",
+      "type": "text",
+      "file_name": "python_faq.txt",
+      "chunk_index": 3,
+      "chunk_total": 24
+    }
+  },
+  {
+    "content": "------------------------------------\nQ: 如何判断一个字符串是否包含中文字符？\nA: 通过 Unicode 码点范围判断，中文字符的码点范围是 \\u4e00 到 \\u9fff：\n\n    def contains_chinese(text: str) -> bool:\n        return any('\\u4e00' <= c <= '\\u9fff' for c in text)\n\n    print(contains_chinese(\"Hello 世界\"))  # True\n    print(contains_chinese(\"Hello World\")) # False\n\n这个范围覆盖了常用汉字（CJK 统一汉字基本区），但不包含扩展区的生僻字。如果需要更全面的覆盖，可以使用 unicodedata 模块检查字符类别。\n\n------------------------------------------------------------\nQ: Python 列表、元组、集合、字典的使用场景分别是什么？\nA: 四种数据结构各有适用场景",
+    "metadata": {
+      "source": "/Users/sunhongfei/AI/projects/leishen/leishen-03-rag-demo/static/python_faq.txt",
+      "type": "text",
+      "file_name": "python_faq.txt",
+      "chunk_index": 4,
+      "chunk_total": 24
+    }
+  },
+  {
+    "content": "-\nQ: Python 列表、元组、集合、字典的使用场景分别是什么？\nA: 四种数据结构各有适用场景：\n\n列表（list）：有序、可变、允许重复。适合需要按顺序存储和修改的数据，如日志记录、任务队列。\n\n元组（tuple）：有序、不可变、允许重复。适合存储不应被修改的数据，如函数返回多个值、数据库记录的一行。元组比列表占用更少内存，访问速度略快。\n\n集合（set）：无序、可变、不允许重复。适合去重、成员检测（in 操作 O(1)）、集合运算（交集、并集、差集）。\n\n字典（dict）：键值对、有序（Python 3.7+）、键不重复。适合通过唯一标识符快速查找数据，如配置项、缓存、计数器。\n\n选择原则：需要顺序用列表/元组，需要唯一性用集合，需要映射关系用字典，不需要修改用元组。\n\n------------------------------------------------------------\nQ: 如何统计字符串中每个字符出现的次数？\nA: 最简洁的方式是用 collections.Counter：\n\n    from collections import Counter\n  ",
+    "metadata": {
+      "source": "/Users/sunhongfei/AI/projects/leishen/leishen-03-rag-demo/static/python_faq.txt",
+      "type": "text",
+      "file_name": "python_faq.txt",
+      "chunk_index": 5,
+      "chunk_total": 24
+    }
+  },
+  {
+    "content": "s.Counter：\n\n    from collections import Counter\n    text = \"hello world\"\n    counts = Counter(text)\n    print(counts)\n    # Counter({'l': 3, 'o': 2, 'h': 1, 'e': 1, ' ': 1, 'w': 1, 'r': 1, 'd': 1})\n\n    # 获取出现最多的 3 个字符\n    print(counts.most_common(3))\n    # [('l', 3), ('o', 2), ('h', 1)]\n\nCounter 是 dict 的子类，支持所有字典操作，还支持加减运算，非常适合词频统计场景。\n\n------------------------------------------------------------\nQ: Python 中 == 和 is 的区别是什么？\nA: == 比较的是值是否相等，is 比较的是是否是同一个对象（内存地址相同）：\n\n    a = [1, 2, 3]\n    b = [1, ",
+    "metadata": {
+      "source": "/Users/sunhongfei/AI/projects/leishen/leishen-03-rag-demo/static/python_faq.txt",
+      "type": "text",
+      "file_name": "python_faq.txt",
+      "chunk_index": 6,
+      "chunk_total": 24
+    }
+  },
+  {
+    "content": "是是否是同一个对象（内存地址相同）：\n\n    a = [1, 2, 3]\n    b = [1, 2, 3]\n    c = a\n\n    print(a == b)  # True（值相同）\n    print(a is b)  # False（不同对象）\n    print(a is c)  # True（同一对象）\n\n常见误区：对于小整数（-5 到 256）和短字符串，Python 会做对象缓存（interning），导致 is 返回 True，但这是实现细节，不应依赖。\n\n正确用法：比较值用 ==，判断是否为 None 用 is（推荐 if x is None 而非 if x == None）。\n\n------------------------------------------------------------\nQ: 如何在 Python 中实现单例模式？\nA: 最简洁的方式是用模块级变量——Python 模块本身就是单例的，模块只会被导入一次：\n\n    # singleton.py\n    class _Config:\n        def __init__(se",
+    "metadata": {
+      "source": "/Users/sunhongfei/AI/projects/leishen/leishen-03-rag-demo/static/python_faq.txt",
+      "type": "text",
+      "file_name": "python_faq.txt",
+      "chunk_index": 7,
+      "chunk_total": 24
+    }
+  },
+  {
+    "content": "eton.py\n    class _Config:\n        def __init__(self):\n            self.debug = False\n            self.api_key = \"\"\n\n    config = _Config()  # 模块级实例，全局唯一\n\n    # 使用时\n    from singleton import config\n    config.debug = True\n\n如果需要更严格的单例控制，可以用 __new__ 方法：\n\n    class Singleton:\n        _instance = None\n\n        def __new__(cls):\n            if cls._instance is None:\n                cls._instance = super().__new__(cls)\n            return cls._instance\n\n    a = Singleton()\n    b = Singleton()\n    print",
+    "metadata": {
+      "source": "/Users/sunhongfei/AI/projects/leishen/leishen-03-rag-demo/static/python_faq.txt",
+      "type": "text",
+      "file_name": "python_faq.txt",
+      "chunk_index": 8,
+      "chunk_total": 24
+    }
+  },
+  {
+    "content": "\n    a = Singleton()\n    b = Singleton()\n    print(a is b)  # True\n\n注意：多线程环境下需要加锁保护 _instance 的创建过程，否则可能创建多个实例。\n\n------------------------------------------------------------\nQ: 如何优雅地处理 Python 中的异常？\nA: 遵循\"只捕获你能处理的异常\"原则，避免裸 except：\n\n    # 不推荐：捕获所有异常，掩盖真实错误\n    try:\n        result = risky_operation()\n    except:\n        pass\n\n    # 推荐：明确捕获特定异常，并做有意义的处理\n    try:\n        result = risky_operation()\n    except FileNotFoundError as e:\n        print(f\"文件不存在：{e}\")\n        result = None\n    except ValueErr",
+    "metadata": {
+      "source": "/Users/sunhongfei/AI/projects/leishen/leishen-03-rag-demo/static/python_faq.txt",
+      "type": "text",
+      "file_name": "python_faq.txt",
+      "chunk_index": 9,
+      "chunk_total": 24
+    }
+  },
+  {
+    "content": "存在：{e}\")\n        result = None\n    except ValueError as e:\n        print(f\"数据格式错误：{e}\")\n        raise  # 重新抛出，让上层处理\n    finally:\n        cleanup()  # 无论是否异常都会执行\n\n异常处理的三个原则：1）只捕获预期的异常类型；2）捕获后要做有意义的处理（记录日志、返回默认值、重新抛出）；3）finally 块用于资源清理（关闭文件、释放连接）。\n\n------------------------------------------------------------\nQ: Python 的 with 语句是什么，什么时候用？\nA: with 语句用于管理上下文，确保资源在使用后被正确释放，即使发生异常也不例外。它依赖对象实现 __enter__ 和 __exit__ 方法（上下文管理器协议）。\n\n最常见的用法是文件操作：\n\n    # 不用 with：需要手动关闭，异常时可能忘记\n    f = open('file.txt', 'r')\n  ",
+    "metadata": {
+      "source": "/Users/sunhongfei/AI/projects/leishen/leishen-03-rag-demo/static/python_faq.txt",
+      "type": "text",
+      "file_name": "python_faq.txt",
+      "chunk_index": 10,
+      "chunk_total": 24
+    }
+  },
+  {
+    "content": "th：需要手动关闭，异常时可能忘记\n    f = open('file.txt', 'r')\n    content = f.read()\n    f.close()\n\n    # 用 with：自动关闭，异常安全\n    with open('file.txt', 'r', encoding='utf-8') as f:\n        content = f.read()\n    # 离开 with 块后，f 自动关闭\n\n其他常见场景：数据库连接、线程锁（threading.Lock）、临时目录（tempfile.TemporaryDirectory）。自定义类可以通过实现 __enter__ 和 __exit__ 方法支持 with 语句。\n\n------------------------------------------------------------\nQ: 如何在 Python 中进行多线程和多进程编程？\nA: Python 的多线程受 GIL（全局解释器锁）限制，同一时刻只有一个线程执行 Python 字节码。因此：\n\n多线程（threading）适合 I/O 密",
+    "metadata": {
+      "source": "/Users/sunhongfei/AI/projects/leishen/leishen-03-rag-demo/static/python_faq.txt",
+      "type": "text",
+      "file_name": "python_faq.txt",
+      "chunk_index": 11,
+      "chunk_total": 24
+    }
+  },
+  {
+    "content": "一时刻只有一个线程执行 Python 字节码。因此：\n\n多线程（threading）适合 I/O 密集型任务（网络请求、文件读写），因为 I/O 等待时会释放 GIL：\n\n    import threading\n\n    def fetch_data(url):\n        # 模拟网络请求\n        pass\n\n    threads = [threading.Thread(target=fetch_data, args=(url,)) for url in urls]\n    for t in threads:\n        t.start()\n    for t in threads:\n        t.join()\n\n多进程（multiprocessing）适合 CPU 密集型任务（数值计算、图像处理），每个进程有独立的 GIL：\n\n    from multiprocessing import Pool\n\n    def process_item(item):\n        return item * 2\n\n    with Pool(processes=4",
+    "metadata": {
+      "source": "/Users/sunhongfei/AI/projects/leishen/leishen-03-rag-demo/static/python_faq.txt",
+      "type": "text",
+      "file_name": "python_faq.txt",
+      "chunk_index": 12,
+      "chunk_total": 24
+    }
+  },
+  {
+    "content": "        return item * 2\n\n    with Pool(processes=4) as pool:\n        results = pool.map(process_item, range(100))\n\n现代 Python 推荐使用 concurrent.futures 模块，它提供统一的 ThreadPoolExecutor 和 ProcessPoolExecutor 接口，更易用。\n\n------------------------------------------------------------\nQ: 如何测量 Python 代码的执行时间？\nA: 最简单的方式是用 time 模块：\n\n    import time\n    start = time.time()\n    # 你的代码\n    end = time.time()\n    print(f\"耗时：{end - start:.4f} 秒\")\n\n更精确的方式是用 time.perf_counter()（不受系统时钟调整影响）：\n\n    start = time.perf_counter(",
+    "metadata": {
+      "source": "/Users/sunhongfei/AI/projects/leishen/leishen-03-rag-demo/static/python_faq.txt",
+      "type": "text",
+      "file_name": "python_faq.txt",
+      "chunk_index": 13,
+      "chunk_total": 24
+    }
+  },
+  {
+    "content": "ter()（不受系统时钟调整影响）：\n\n    start = time.perf_counter()\n    result = expensive_function()\n    elapsed = time.perf_counter() - start\n    print(f\"耗时：{elapsed:.6f} 秒\")\n\n在 Jupyter Notebook 中，可以用魔法命令 %timeit 自动多次运行取平均值：\n\n    %timeit sorted([3, 1, 2])\n    # 输出：234 ns ± 5.6 ns per loop (mean ± std. dev. of 7 runs, 1,000,000 loops each)\n\n生产环境的性能分析推荐用 cProfile 模块，它能定位到具体函数的耗时。\n\n------------------------------------------------------------\nQ: Python 中如何实现函数的缓存（避免重复计算）？\nA: 最简单的方式是用 functools.lru_cache 装饰器，它会缓存函",
+    "metadata": {
+      "source": "/Users/sunhongfei/AI/projects/leishen/leishen-03-rag-demo/static/python_faq.txt",
+      "type": "text",
+      "file_name": "python_faq.txt",
+      "chunk_index": 14,
+      "chunk_total": 24
+    }
+  },
+  {
+    "content": "避免重复计算）？\nA: 最简单的方式是用 functools.lru_cache 装饰器，它会缓存函数的输入输出，相同输入直接返回缓存结果：\n\n    from functools import lru_cache\n\n    @lru_cache(maxsize=128)\n    def fibonacci(n: int) -> int:\n        if n < 2:\n            return n\n        return fibonacci(n - 1) + fibonacci(n - 2)\n\n    print(fibonacci(50))  # 极快，因为中间结果被缓存\n\nlru_cache 使用 LRU（最近最少使用）策略，maxsize 控制缓存条目数，设为 None 表示无限缓存。\n\n注意：被缓存的函数参数必须是可哈希的（不能是列表、字典等可变类型）。如果需要缓存带有不可哈希参数的函数，需要自己实现缓存逻辑。\n\n------------------------------------------------------------\nQ: 如何在 Pyt",
+    "metadata": {
+      "source": "/Users/sunhongfei/AI/projects/leishen/leishen-03-rag-demo/static/python_faq.txt",
+      "type": "text",
+      "file_name": "python_faq.txt",
+      "chunk_index": 15,
+      "chunk_total": 24
+    }
+  },
+  {
+    "content": "---------------------------------------\nQ: 如何在 Python 中读写 JSON 文件？\nA: 使用标准库 json 模块：\n\n    import json\n\n    # 写入 JSON 文件\n    data = {\"name\": \"张三\", \"age\": 30, \"skills\": [\"Python\", \"SQL\"]}\n    with open('data.json', 'w', encoding='utf-8') as f:\n        json.dump(data, f, ensure_ascii=False, indent=2)\n    # ensure_ascii=False 确保中文不被转义为 \\uXXXX\n    # indent=2 让输出格式化，便于阅读\n\n    # 读取 JSON 文件\n    with open('data.json', 'r', encoding='utf-8') as f:\n        loaded = json.load(f)\n    print(loaded['name'])  #",
+    "metadata": {
+      "source": "/Users/sunhongfei/AI/projects/leishen/leishen-03-rag-demo/static/python_faq.txt",
+      "type": "text",
+      "file_name": "python_faq.txt",
+      "chunk_index": 16,
+      "chunk_total": 24
+    }
+  },
+  {
+    "content": "loaded = json.load(f)\n    print(loaded['name'])  # 张三\n\n常见错误：忘记 ensure_ascii=False 导致中文变成 \\u5f20\\u4e09；忘记 encoding='utf-8' 在 Windows 上导致乱码。\n\n------------------------------------------------------------\nQ: Python 中 *args 和 **kwargs 是什么意思？\nA: *args 收集位置参数为元组，**kwargs 收集关键字参数为字典：\n\n    def demo(*args, **kwargs):\n        print(f\"位置参数：{args}\")      # 元组\n        print(f\"关键字参数：{kwargs}\")  # 字典\n\n    demo(1, 2, 3, name=\"Alice\", age=25)\n    # 位置参数：(1, 2, 3)\n    # 关键字参数：{'name': 'Alice', 'age': 25}\n\n反向使用（解包）",
+    "metadata": {
+      "source": "/Users/sunhongfei/AI/projects/leishen/leishen-03-rag-demo/static/python_faq.txt",
+      "type": "text",
+      "file_name": "python_faq.txt",
+      "chunk_index": 17,
+      "chunk_total": 24
+    }
+  },
+  {
+    "content": "    # 关键字参数：{'name': 'Alice', 'age': 25}\n\n反向使用（解包）：\n\n    def add(a, b, c):\n        return a + b + c\n\n    nums = [1, 2, 3]\n    print(add(*nums))       # 等价于 add(1, 2, 3)\n\n    params = {'a': 1, 'b': 2, 'c': 3}\n    print(add(**params))    # 等价于 add(a=1, b=2, c=3)\n\n常见用途：装饰器（透传参数）、函数重载模拟、配置字典传参。\n\n------------------------------------------------------------\nQ: 如何在 Python 中使用正则表达式？\nA: 使用标准库 re 模块。常用函数：\n\n    import re\n\n    text = \"联系电话：138-1234-5678，备用：021-87654321\"\n\n    # re.findall：找出所有匹配\n    phones =",
+    "metadata": {
+      "source": "/Users/sunhongfei/AI/projects/leishen/leishen-03-rag-demo/static/python_faq.txt",
+      "type": "text",
+      "file_name": "python_faq.txt",
+      "chunk_index": 18,
+      "chunk_total": 24
+    }
+  },
+  {
+    "content": "21-87654321\"\n\n    # re.findall：找出所有匹配\n    phones = re.findall(r'\\d{3,4}-\\d{4,8}', text)\n    print(phones)  # ['138-1234-5678', '021-87654321']\n\n    # re.search：找第一个匹配（返回 Match 对象或 None）\n    match = re.search(r'(\\d{3})-(\\d{4})-(\\d{4})', text)\n    if match:\n        print(match.group(0))  # 完整匹配：138-1234-5678\n        print(match.group(1))  # 第一组：138\n\n    # re.sub：替换\n    cleaned = re.sub(r'\\d', '*', text)\n    print(cleaned)  # 联系电话：***-****-****，备用：***-********\n\n性能提示：如果同一个正则需要多次使用，先用 re.compile() 编译",
+    "metadata": {
+      "source": "/Users/sunhongfei/AI/projects/leishen/leishen-03-rag-demo/static/python_faq.txt",
+      "type": "text",
+      "file_name": "python_faq.txt",
+      "chunk_index": 19,
+      "chunk_total": 24
+    }
+  },
+  {
+    "content": "**-********\n\n性能提示：如果同一个正则需要多次使用，先用 re.compile() 编译，避免重复解析。\n\n------------------------------------------------------------\nQ: Python 中如何优雅地合并两个字典？\nA: Python 3.9+ 支持 | 运算符，最简洁：\n\n    a = {'x': 1, 'y': 2}\n    b = {'y': 3, 'z': 4}\n    merged = a | b\n    print(merged)  # {'x': 1, 'y': 3, 'z': 4}\n    # 注意：b 中的 'y' 覆盖了 a 中的 'y'\n\nPython 3.5+ 可以用 ** 解包：\n\n    merged = {**a, **b}  # 效果相同\n\nPython 3.9 以下的就地合并：\n\n    a.update(b)  # 直接修改 a，不创建新字典\n\n选择原则：需要新字典用 | 或 **，需要就地修改用 update()。\n\n----------------------------",
+    "metadata": {
+      "source": "/Users/sunhongfei/AI/projects/leishen/leishen-03-rag-demo/static/python_faq.txt",
+      "type": "text",
+      "file_name": "python_faq.txt",
+      "chunk_index": 20,
+      "chunk_total": 24
+    }
+  },
+  {
+    "content": "**，需要就地修改用 update()。\n\n------------------------------------------------------------\nQ: 如何在 Python 中实现简单的日志记录？\nA: 使用标准库 logging 模块，比 print 更专业：\n\n    import logging\n\n    # 基础配置：设置日志级别和格式\n    logging.basicConfig(\n        level=logging.INFO,\n        format='%(asctime)s - %(levelname)s - %(message)s',\n        datefmt='%Y-%m-%d %H:%M:%S'\n    )\n\n    logger = logging.getLogger(__name__)\n\n    logger.debug(\"调试信息，生产环境不显示\")\n    logger.info(\"程序正常运行\")\n    logger.warning(\"警告：磁盘空间不足\")\n    logger.error(\"错误：数据库连接失",
+    "metadata": {
+      "source": "/Users/sunhongfei/AI/projects/leishen/leishen-03-rag-demo/static/python_faq.txt",
+      "type": "text",
+      "file_name": "python_faq.txt",
+      "chunk_index": 21,
+      "chunk_total": 24
+    }
+  },
+  {
+    "content": "r.warning(\"警告：磁盘空间不足\")\n    logger.error(\"错误：数据库连接失败\")\n    logger.critical(\"严重错误：服务崩溃\")\n\n日志级别从低到高：DEBUG < INFO < WARNING < ERROR < CRITICAL。设置 level=INFO 时，DEBUG 级别的日志不会输出。\n\n生产环境建议同时输出到文件和控制台，使用 FileHandler 和 StreamHandler 配置多个处理器。\n\n------------------------------------------------------------\nQ: Python 中 list comprehension（列表推导式）和 generator expression（生成器表达式）有什么区别？\nA: 语法上只差一对括号，但行为完全不同：\n\n    # 列表推导式：立即计算，结果存在内存中\n    squares_list = [x**2 for x in range(1000000)]\n    # 占用约 8MB 内存（100万个整数）\n\n    # 生成",
+    "metadata": {
+      "source": "/Users/sunhongfei/AI/projects/leishen/leishen-03-rag-demo/static/python_faq.txt",
+      "type": "text",
+      "file_name": "python_faq.txt",
+      "chunk_index": 22,
+      "chunk_total": 24
+    }
+  },
+  {
+    "content": "ange(1000000)]\n    # 占用约 8MB 内存（100万个整数）\n\n    # 生成器表达式：惰性计算，按需生成\n    squares_gen = (x**2 for x in range(1000000))\n    # 几乎不占内存，只存储生成器状态\n\n    # 两者都可以迭代\n    for sq in squares_gen:\n        if sq > 100:\n            break  # 只计算了前几个值\n\n选择原则：\n- 需要多次遍历、随机访问 → 列表推导式\n- 只需遍历一次、数据量大 → 生成器表达式\n- 传给 sum()、max()、min() 等函数 → 生成器表达式（这些函数接受任意可迭代对象）\n\n------------------------------------------------------------\n（文档结束）\n",
+    "metadata": {
+      "source": "/Users/sunhongfei/AI/projects/leishen/leishen-03-rag-demo/static/python_faq.txt",
+      "type": "text",
+      "file_name": "python_faq.txt",
+      "chunk_index": 23,
+      "chunk_total": 24
+    }
+  }
+]
